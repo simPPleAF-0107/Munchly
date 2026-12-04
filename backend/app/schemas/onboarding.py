@@ -58,7 +58,7 @@ class OnboardingPantryItem(BaseModel):
     unit: str = "g"
 
 class OnboardingCompleteRequest(BaseModel):
-    \"\"\"Full onboarding payload — submitted as a single request.\"\"\"
+    """Full onboarding payload - submitted as a single request."""
     basic_info: OnboardingBasicInfo
     body_info: OnboardingBodyInfo
     goal: OnboardingGoal
