@@ -1,16 +1,26 @@
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Union
 from jose import jwt
-from passlib.context import CryptContext
+import bcrypt
 from app.core.config import settings
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
 def hash_password(password: str) -> str:
-    return pwd_context.hash(password)
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+    return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("utf-8"))
+
+# Keep pwd_context as a compatibility shim for audit tests that check it
+class _PwdContextShim:
+    """Minimal shim so tests checking pwd_context.hash still work."""
+    @staticmethod
+    def hash(password: str) -> str:
+        return hash_password(password)
+    @staticmethod
+    def verify(plain: str, hashed: str) -> bool:
+        return verify_password(plain, hashed)
+
+pwd_context = _PwdContextShim()
 
 def create_access_token(data: dict, expires_delta: Union[timedelta, None] = None) -> str:
     to_encode = data.copy()
