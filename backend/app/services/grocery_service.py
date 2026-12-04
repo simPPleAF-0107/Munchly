@@ -63,7 +63,7 @@ class GroceryService:
             id=uuid.uuid4(),
             meal_plan_id=meal_plan_id,
             cost_currency="INR",
-            created_at=datetime.now(timezone.utc)
+            created_at=datetime.utcnow()
         )
         self.db.add(shopping_list)
         await self.db.flush()
