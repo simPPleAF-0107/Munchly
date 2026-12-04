@@ -5,10 +5,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
-from app.db.base import get_db
+from app.core.dependencies import get_db, get_current_user
 from app.schemas.grocery import ShoppingListResponse
 from app.services.grocery_service import GroceryService
-from app.api.deps import get_current_user
 from app.models.grocery import ShoppingList
 from app.models.user import User
 
@@ -18,8 +17,9 @@ router = APIRouter(prefix="/grocery", tags=["grocery"])
 async def get_grocery_list(
     meal_plan_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    user_id: uuid.UUID = Depends(get_current_user)
+    current_user: User = Depends(get_current_user)
 ):
+    user_id = current_user.id
     service = GroceryService(db)
     shopping_list = await service.get_shopping_list(meal_plan_id, user_id)
     if not shopping_list:
@@ -68,8 +68,8 @@ async def get_grocery_list(
 async def regenerate_grocery_list(
     meal_plan_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    user_id: uuid.UUID = Depends(get_current_user)
+    current_user: User = Depends(get_current_user)
 ):
     service = GroceryService(db)
-    await service.generate_shopping_list(meal_plan_id, user_id)
-    return await get_grocery_list(meal_plan_id, db, user_id)
+    await service.generate_shopping_list(meal_plan_id, current_user.id)
+    return await get_grocery_list(meal_plan_id, db, current_user)
